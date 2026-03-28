@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuxStay — Hotel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">LuxStay</div>
+    <div class="login-sub">Hotel Management System</div>
+    <div class="form-group">
+      <label class="form-label">Select Role</label>
+      <div class="role-select-row">
+        <div class="role-btn selected" onclick="selectRole(this,'Admin')"><span class="role-icon">🛡️</span>Admin</div>
+        <div class="role-btn" onclick="selectRole(this,'Receptionist')"><span class="role-icon">🧑‍💼</span>Receptionist</div>
+        <div class="role-btn" onclick="selectRole(this,'Housekeeping')"><span class="role-icon">🧹</span>Housekeeping</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input class="form-input" id="login-user" value="admin" placeholder="Enter username">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="login-pass" type="password" value="admin123" placeholder="Enter password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px;padding:12px;" onclick="doLogin()">Sign In →</button>
+    <p class="login-hint">Demo: any credentials work • Choose role above</p>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="brand">
+    <h1>LuxStay</h1>
+    <p>Management Portal</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="showPanel('dashboard',this)"><span class="icon">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="showPanel('rooms',this)"><span class="icon">🏨</span>Rooms</div>
+    <div class="nav-item" onclick="showPanel('bookings',this)"><span class="icon">📅</span>Bookings</div>
+    <div class="nav-item" onclick="showPanel('guests',this)"><span class="icon">👤</span>Guests</div>
+    <div class="nav-item" onclick="showPanel('billing',this)"><span class="icon">💳</span>Billing</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Management</div>
+    <div class="nav-item" onclick="showPanel('staff',this)"><span class="icon">👥</span>Staff</div>
+    <div class="nav-item" onclick="showPanel('housekeeping',this)"><span class="icon">🧹</span>Housekeeping</div>
+    <div class="nav-item" onclick="showPanel('reports',this)"><span class="icon">📈</span>Reports</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">System</div>
+    <div class="nav-item" onclick="showPanel('settings',this)"><span class="icon">⚙️</span>Settings</div>
+    <div class="nav-item" onclick="showLogout()"><span class="icon">🚪</span>Logout</div>
+  </div>
+
+  <div class="user-card">
+    <div class="user-name" id="sidebar-user">Admin User</div>
+    <div class="user-role" id="sidebar-role">Administrator</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary btn-sm" onclick="refreshData()">⟳ Refresh</button>
+      <button class="btn btn-primary btn-sm" id="topbar-action-btn" onclick="quickAction()">+ New Booking</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card" style="--accent:var(--green)">
+          <div class="stat-label">Available Rooms</div>
+          <div class="stat-value" id="stat-available">0</div>
+          <div class="stat-sub">Ready for check-in</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--red)">
+          <div class="stat-label">Occupied Rooms</div>
+          <div class="stat-value" id="stat-occupied">0</div>
+          <div class="stat-sub">Current guests</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--gold)">
+          <div class="stat-label">Today's Revenue</div>
+          <div class="stat-value" id="stat-revenue">₹0</div>
+          <div class="stat-sub">Payments received</div>
+        </div>
+        <div class="stat-card" style="--accent:var(--blue)">
+          <div class="stat-label">Total Guests</div>
+          <div class="stat-value" id="stat-guests">0</div>
+          <div class="stat-sub">Registered profiles</div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Occupancy by Room Type</span>
+          </div>
+          <div class="chart-bar-wrap" id="occupancy-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Activity</span>
+          </div>
+          <div style="padding:8px 20px 12px;" id="recent-activity"></div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Today's Check-ins</span>
+            <span class="badge badge-green" id="checkin-count">0</span>
+          </div>
+          <table>
+            <thead><tr><th>Guest</th><th>Room</th><th>Type</th><th>Status</th></tr></thead>
+            <tbody id="today-checkins"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Today's Check-outs</span>
+            <span class="badge badge-orange" id="checkout-count">0</span>
+          </div>
+          <table>
+            <thead><tr><th>Guest</th><th>Room</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="today-checkouts"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ROOMS ===== -->
+    <div class="panel" id="panel-rooms">
+      <div class="search-row">
+        <input class="search-input" placeholder="🔍  Search by room number or type..." id="room-search" oninput="filterRooms()">
+        <select class="form-select" style="width:150px;" id="room-filter" onchange="filterRooms()">
+          <option value="">All Status</option>
+          <option value="available">Available</option>
+          <option value="booked">Booked</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="cleaning">Cleaning</option>
+        </select>
+        <button class="btn btn-primary" onclick="openModal('modal-add-room')">+ Add Room</button>
+      </div>
+
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);">
+        <div class="stat-card" style="--accent:var(--green)"><div class="stat-label">Available</div><div class="stat-value text-green" id="r-avail">0</div></div>
+        <div class="stat-card" style="--accent:var(--red)"><div class="stat-label">Booked</div><div class="stat-value text-red" id="r-booked">0</div></div>
+        <div class="stat-card" style="--accent:var(--orange)"><div class="stat-label">Maintenance</div><div class="stat-value" style="color:var(--orange)" id="r-maint">0</div></div>
+        <div class="stat-card" style="--accent:var(--blue)"><div class="stat-label">Cleaning</div><div class="stat-value" style="color:var(--blue)" id="r-clean">0</div></div>
+      </div>
+
+      <div class="room-grid" id="room-grid"></div>
+    </div>
+
+    <!-- ===== BOOKINGS ===== -->
+    <div class="panel" id="panel-bookings">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-active-bookings')">Active Bookings</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-new-booking')">New Booking</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-cancelled')">Cancelled</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-active-bookings">
+        <div class="search-row">
+          <input class="search-input" placeholder="🔍  Search bookings..." id="booking-search" oninput="filterBookings()">
+        </div>
+        <div class="card">
+          <table>
+            <thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-new-booking">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Create New Booking</span></div>
+          <div class="modal-body">
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Guest *</label>
+                <select class="form-select" id="nb-guest">
+                  <option value="">Select guest...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Room *</label>
+                <select class="form-select" id="nb-room">
+                  <option value="">Select room...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Check-in Date *</label>
+                <input type="date" class="form-input" id="nb-checkin">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Check-out Date *</label>
+                <input type="date" class="form-input" id="nb-checkout">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Adults</label>
+                <input type="number" class="form-input" id="nb-adults" value="1" min="1" max="4">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Special Requests</label>
+                <input class="form-input" id="nb-requests" placeholder="e.g. Early check-in, extra bed...">
+              </div>
+            </div>
+            <div id="nb-estimate" style="margin-top:16px;padding:16px;background:var(--surface2);border-radius:var(--radius-sm);display:none;">
+              <div style="font-size:13px;color:var(--text2);">Estimated Cost</div>
+              <div style="font-size:22px;font-weight:700;color:var(--gold2);font-family:'DM Mono',monospace;" id="nb-cost">₹0</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px;">
+              <button class="btn btn-secondary" onclick="calcEstimate()">Calculate Cost</button>
+              <button class="btn btn-primary" onclick="createBooking()">Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-cancelled">
+        <div class="card">
+          <table>
+            <thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Cancelled On</th><th>Reason</th><th>Refund</th></tr></thead>
+            <tbody id="cancelled-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== GUESTS ===== -->
+    <div class="panel" id="panel-guests">
+      <div class="search-row">
+        <input class="search-input" placeholder="🔍  Search guests by name, email or phone..." id="guest-search" oninput="filterGuests()">
+        <button class="btn btn-primary" onclick="openModal('modal-add-guest')">+ Add Guest</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Guest ID</th><th>Name</th><th>Email</th><th>Phone</th><th>ID Proof</th><th>Stays</th><th>Actions</th></tr></thead>
+          <tbody id="guests-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== BILLING ===== -->
+    <div class="panel" id="panel-billing">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-invoices')">Invoices</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-generate')">Generate Invoice</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-payments')">Payment Records</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-invoices">
+        <div class="card">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Guest</th><th>Booking ID</th><th>Room</th><th>Amount</th><th>Tax</th><th>Total</th><th>Method</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="invoices-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-generate">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Generate Invoice / Checkout Bill</span></div>
+          <div class="modal-body">
+            <div class="form-grid form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Select Booking</label>
+                <select class="form-select" id="inv-booking" onchange="loadInvoiceDetails()">
+                  <option value="">Select booking...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Payment Method</label>
+                <select class="form-select" id="inv-method">
+                  <option>Cash</option><option>Card</option><option>UPI</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Extra Charges (₹)</label>
+                <input type="number" class="form-input" id="inv-extra" value="0" placeholder="Room service, minibar, etc.">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Discount (%)</label>
+                <input type="number" class="form-input" id="inv-discount" value="0" min="0" max="100">
+              </div>
+            </div>
+            <button class="btn btn-primary mt-16" onclick="generateInvoice()">Generate Invoice</button>
+          </div>
+        </div>
+        <div id="invoice-preview" style="display:none;margin-top:20px;"></div>
+      </div>
+
+      <div class="tab-panel" id="tab-payments">
+        <div class="card">
+          <table>
+            <thead><tr><th>Payment ID</th><th>Booking ID</th><th>Guest</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="payments-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STAFF ===== -->
+    <div class="panel" id="panel-staff">
+      <div class="search-row">
+        <input class="search-input" placeholder="🔍  Search staff..." id="staff-search" oninput="filterStaff()">
+        <button class="btn btn-primary" onclick="openModal('modal-add-staff')">+ Add Staff</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Staff ID</th><th>Name</th><th>Role</th><th>Department</th><th>Phone</th><th>Salary</th><th>Join Date</th><th>Actions</th></tr></thead>
+          <tbody id="staff-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== HOUSEKEEPING ===== -->
+    <div class="panel" id="panel-housekeeping">
+      <div class="card-header" style="padding:0 0 16px 0; border:none;">
+        <span class="card-title" style="font-size:16px;">Room Cleaning Status</span>
+        <span style="font-size:13px;color:var(--text2);">Update room cleanliness and maintenance states</span>
+      </div>
+      <div class="room-grid" id="hk-room-grid"></div>
+    </div>
+
+    <!-- ===== REPORTS ===== -->
+    <div class="panel" id="panel-reports">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(this,'tab-daily')">Daily Report</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-revenue')">Revenue</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-occupancy')">Occupancy</button>
+        <button class="tab-btn" onclick="switchTab(this,'tab-audit')">Audit Log</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-daily">
+        <div class="stat-grid" id="daily-stats"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Daily Check-in / Check-out Report</span><button class="btn btn-secondary btn-sm" onclick="exportReport()">⬇ Export CSV</button></div>
+          <table>
+            <thead><tr><th>Booking ID</th><th>Guest</th><th>Room</th><th>Type</th><th>Check-in</th><th>Check-out</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="daily-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-revenue">
+        <div class="stat-grid" id="rev-stats"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Monthly Revenue Breakdown</span></div>
+          <div class="chart-bar-wrap" id="revenue-chart"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-occupancy">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Room Utilization Report</span></div>
+          <div class="chart-bar-wrap" id="util-chart"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-audit">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Audit & Activity Log</span></div>
+          <table>
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th><th>Details</th></tr></thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SETTINGS ===== -->
+    <div class="panel" id="panel-settings">
+      <div class="section-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Hotel Information</span></div>
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Hotel Name</label><input class="form-input" id="s-name" value="LuxStay Grand Hotel"></div>
+              <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="s-addr" value="123 Palace Road, New Delhi, 110001"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="s-phone" value="+91 11 2345 6789"></div>
+              <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="s-email" value="reservations@luxstay.in"></div>
+              <div class="form-group"><label class="form-label">GST Number</label><input class="form-input" id="s-gst" value="07AABCU9603R1ZP"></div>
+              <div class="form-group"><label class="form-label">Tax Rate (%)</label><input type="number" class="form-input" id="s-tax" value="18"></div>
+            </div>
+            <button class="btn btn-primary mt-16" onclick="toast('✅ Settings saved successfully!')">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">User Management</span></div>
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-input" placeholder="Enter current password"></div>
+              <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-input" placeholder="Enter new password"></div>
+              <div class="form-group"><label class="form-label">Confirm Password</label><input type="password" class="form-input" placeholder="Confirm new password"></div>
+            </div>
+            <button class="btn btn-primary mt-16" onclick="toast('✅ Password changed!')">Update Password</button>
+            <hr class="divider">
+            <div style="font-size:13.5px;color:var(--text2);">
+              <p style="margin-bottom:8px;font-weight:600;color:var(--text);">System Info</p>
+              <p>Version: HMS v2.4.1</p>
+              <p>Database: MySQL 8.0</p>
+              <p>Platform: Windows / Linux Compatible</p>
+              <p>Last Backup: Today 03:00 AM</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Room -->
+<div class="modal-overlay" id="modal-add-room">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Room</span>
+      <button class="close-btn" onclick="closeModal('modal-add-room')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label class="form-label">Room Number *</label><input class="form-input" id="r-num" placeholder="e.g. 101"></div>
+        <div class="form-group"><label class="form-label">Room Type *</label>
+          <select class="form-select" id="r-type">
+            <option>Single</option><option>Double</option><option>Deluxe</option><option>Suite</option><option>Presidential</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Price / Night (₹) *</label><input type="number" class="form-input" id="r-price" placeholder="e.g. 3500"></div>
+        <div class="form-group"><label class="form-label">Floor / Level</label><input class="form-input" id="r-floor" placeholder="e.g. 3"></div>
+        <div class="form-group"><label class="form-label">Beds</label><input type="number" class="form-input" id="r-beds" value="1" min="1" max="4"></div>
+        <div class="form-group"><label class="form-label">View</label>
+          <select class="form-select" id="r-view"><option>City View</option><option>Garden View</option><option>Pool View</option><option>No View</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Smoking</label>
+          <select class="form-select" id="r-smoke"><option>Non-Smoking</option><option>Smoking</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-select" id="r-status"><option>available</option><option>maintenance</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-room')">Cancel</button>
+      <button class="btn btn-primary" onclick="addRoom()">Add Room</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Guest -->
+<div class="modal-overlay" id="modal-add-guest">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Register New Guest</span>
+      <button class="close-btn" onclick="closeModal('modal-add-guest')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="g-fname" placeholder="First name"></div>
+        <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" id="g-lname" placeholder="Last name"></div>
+        <div class="form-group"><label class="form-label">Email *</label><input type="email" class="form-input" id="g-email" placeholder="guest@email.com"></div>
+        <div class="form-group"><label class="form-label">Phone *</label><input class="form-input" id="g-phone" placeholder="+91 9876543210"></div>
+        <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="g-addr" placeholder="City, State"></div>
+        <div class="form-group"><label class="form-label">ID Proof Type</label>
+          <select class="form-select" id="g-idtype">
+            <option>Aadhaar Card</option><option>Passport</option><option>Driver's License</option><option>PAN Card</option><option>Voter ID</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">ID Number *</label><input class="form-input" id="g-idnum" placeholder="ID proof number"></div>
+        <div class="form-group"><label class="form-label">Date of Birth</label><input type="date" class="form-input" id="g-dob"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-guest')">Cancel</button>
+      <button class="btn btn-primary" onclick="addGuest()">Register Guest</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Staff -->
+<div class="modal-overlay" id="modal-add-staff">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Staff Member</span>
+      <button class="close-btn" onclick="closeModal('modal-add-staff')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="st-fname" placeholder="First name"></div>
+        <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" id="st-lname" placeholder="Last name"></div>
+        <div class="form-group"><label class="form-label">Role *</label>
+          <select class="form-select" id="st-role">
+            <option>Admin</option><option>Receptionist</option><option>Housekeeping</option><option>Manager</option><option>Chef</option><option>Security</option><option>Maintenance</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Department</label>
+          <select class="form-select" id="st-dept">
+            <option>Front Office</option><option>Housekeeping</option><option>Food & Beverage</option><option>Security</option><option>Maintenance</option><option>Management</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="st-phone" placeholder="+91 ..."></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="st-email" placeholder="staff@hotel.com"></div>
+        <div class="form-group"><label class="form-label">Salary (₹/month)</label><input type="number" class="form-input" id="st-salary" placeholder="25000"></div>
+        <div class="form-group"><label class="form-label">Join Date</label><input type="date" class="form-input" id="st-join"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-staff')">Cancel</button>
+      <button class="btn btn-primary" onclick="addStaff()">Add Staff</button>
+    </div>
+  </div>
+</div>
+
+<!-- Room Detail Modal -->
+<div class="modal-overlay" id="modal-room-detail">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="rd-title">Room Details</span>
+      <button class="close-btn" onclick="closeModal('modal-room-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="rd-body"></div>
+    <div class="modal-footer" id="rd-footer"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
